@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { ArrowDown, Download, MapPin, Sparkles } from "lucide-react";
+import { ArrowDown, FileText, MapPin, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 function scrollTo(id: string) {
@@ -277,8 +277,9 @@ export function Hero() {
               {t("hero.work")}
             </button>
             <a
-              href="/kyawhmuesan_resume.pdf"
-              download="kyawhmuesan-resume.pdf"
+              href="https://drive.google.com/file/d/1MfLV50cgaNaGz_3jXvAqkW1tNVZOdhQR/view"
+              target="_blank"
+              rel="noopener noreferrer"
               className="portfolio-secondary-button gap-2 w-full sm:w-auto min-w-40 inline-flex items-center justify-center min-h-12 px-7 py-3.5 rounded-xl transition-all duration-200"
               style={{
                 fontFamily: "var(--portfolio-font-sans)",
@@ -289,7 +290,7 @@ export function Hero() {
                 background: "transparent",
               }}
             >
-              <Download size={16} aria-hidden="true" />
+              <FileText size={16} aria-hidden="true" />
               {t("common.getResume")}
             </a>
           </motion.div>
