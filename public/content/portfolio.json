@@ -2,45 +2,54 @@
   "projects": [
     {
       "id": "ahnyar-house",
-      "title": "Ahnyar House Restaurant Ordering System",
-      "category": "Main Full-Stack Restaurant Project",
-      "summary": "A restaurant operations system that connects QR ordering, admin order handling, stock, receipts, and deployment into one order lifecycle.",
+      "title": "POS Platform",
+      "category": "Team of 3 · Full-Stack Development",
+      "summary": "A restaurant POS and management platform connecting QR ordering, kitchen coordination, payments, inventory, and reporting, built by a three-person team.",
       "stack": [
         "React",
         "TypeScript",
+        "Node.js",
         "Express",
         "PostgreSQL",
         "Prisma",
-        "DigitalOcean"
+        "Socket.IO",
+        "Capacitor",
+        "Docker",
+        "Render"
       ],
       "coverImage": "/projects/ahnyar-house-preview.webp",
-      "coverAlt": "Ahnyar House restaurant ordering interface shown on mobile devices",
-      "demoUrl": "https://anh-portfolio.onrender.com",
-      "sourceUrl": "",
+      "coverAlt": "Ahnyarhouse restaurant ordering interface shown on mobile devices, from the original project that grew into POS Platform",
+      "demoUrl": "https://pos-platform-temporary-demo.onrender.com",
+      "sourceUrl": "https://github.com/RizzRioo06/pos-platform",
       "accent": "amber",
       "icon": "Layers",
       "featured": true,
       "sections": {
-        "overview": "Ahnyar House is my main engineering case study. I designed it as an operational system where customer ordering, admin handling, inventory context, and receipt output all depend on the same backend state.",
-        "problem": "Manual restaurant ordering creates duplicated work: staff repeat customer orders, admins re-check details, and stock visibility can drift from actual demand. The project needed a single source of truth for the order lifecycle.",
-        "solution": "The system separates customer-facing QR ordering from private admin workflows while keeping both sides connected through typed API boundaries and a relational data model.",
-        "architecture": "Customer screens send order intent through the frontend API layer, Express validates and persists the request, Prisma maps relational entities in PostgreSQL, and admin views consume the same order state for operational follow-up. Deployment preparation targets DigitalOcean with clearer environment and runtime separation.",
-        "contribution": "I owned the frontend flows, Express API design, Prisma/PostgreSQL modeling, authentication assumptions, deployment preparation, and public case-study presentation.",
-        "learned": "The main lesson was to reason from business process first. UI quality matters, but the system only feels reliable when state ownership, permissions, database relationships, and deployment constraints are coherent.",
+        "overview": "POS Platform is a restaurant POS and management system for restaurants, cafés, and tea shops. It grew from Ahnyarhouse, the real restaurant context behind our earlier POS codebase, into an independently configured product with its own branding, shop settings, deployment configuration, and public demonstration. Our three-person team developed it together, sharing responsibilities across the full project. The existing project imagery shows the original Ahnyarhouse interface.",
+        "problem": "Restaurant service connects taking orders, communicating kitchen changes, collecting payments, printing receipts, tracking ingredients, and reviewing sales. Our goal was to bring these workflows into one system while supporting existing hardware and working habits. Reliance on printed kitchen tickets also created a need for an interactive way to track preparation and communicate ready orders.",
+        "solution": "We connected QR table ordering and staff-created dine-in, takeaway, and delivery orders, including modifiers, add-ons, and special instructions. Kitchens can use printed tickets or an interactive board that moves orders from New to Preparing, Ready, and Handed over, with additional-item and cancellation alerts. Payment tools support cash, PromptPay confirmation, grouped bill review, change calculation, and receipts; the public demo simulates payments. Operations tools cover ingredients, recipes, FIFO stock batches, restocking, usage, waste, expenses, staff consumption, sales reports, menu management, role-based access, and shop settings.",
+        "architecture": "A React and TypeScript frontend built with Vite, Tailwind CSS, Zustand, React Hook Form, and Recharts communicates with a Node.js and Express REST API. Zod validates requests, JWT supports authentication, and Prisma manages PostgreSQL records and migrations. Socket.IO delivers live updates with recovery polling for missed kitchen events. Capacitor and native Java integrations connect the web interface to compatible Android thermal printers. Docker, Docker Compose, and Nginx support deployment; the existing restaurant deployment uses Hostinger, while the independent portfolio demo runs on Render. Each shop initially uses a separate database.",
+        "contribution": "Full-stack developer in a three-person team. I collaborated with two other developers across planning, frontend and backend development, database design, testing, and deployment. All three of us participated across roles, shared technical decisions, and developed the ordering, kitchen, payment, inventory, and reporting workflows together.",
+        "outcome": "Delivered a working public demonstration and a configurable platform with an interactive kitchen workflow alongside printed tickets. Deployment checks verified that database records and kitchen progress survive replacement of the demo application container. Recorded automated checks include 193 frontend tests, 46 backend unit tests, and 9 hosting/gateway checks, plus container acceptance testing. Restaurant impact and paper savings remain unmeasured. Next steps are to pilot the kitchen screen at Ahnyarhouse, gather staff feedback, measure preparation time and ticket usage, and complete physical Android/printer acceptance checks.",
+        "learned": "I learned to reason across the whole restaurant workflow: an order update affects kitchen preparation, payment records, inventory, and physical printing. Shared development required us to agree on state ownership, validation, and recovery behavior across the stack. Turning a restaurant-specific system into a configurable product also showed me why branding, shop settings, deployment configuration, and fictional demonstration data need clear boundaries.",
         "decisions": [
-          "Modeled orders, menu items, stock, settings, and receipt data as connected backend concerns instead of isolated UI states.",
-          "Separated public customer routes from private admin assumptions to reduce accidental operational risk.",
-          "Used TypeScript contracts and validation patterns to keep frontend state aligned with backend persistence.",
-          "Included DigitalOcean deployment planning to force production-aware configuration instead of local-only assumptions."
+          "We used PostgreSQL transactions and safeguards against duplicate submissions to keep related order and payment changes consistent, accepting additional implementation complexity.",
+          "We combined Socket.IO events with recovery polling so kitchen screens can recover missed updates, and paused kitchen controls when their data becomes stale.",
+          "We reused the web application through Capacitor and added native Java printer integrations; compatible hardware still needs physical acceptance testing.",
+          "We separated product identity, database-backed shop settings, deployment configuration, and fictional demo data so the platform can evolve beyond its original restaurant context.",
+          "We chose a separate database per shop initially for clear business isolation, accepting more deployment maintenance than a shared multi-tenant database."
         ],
         "challenges": [
-          "Keeping the customer flow simple while preserving enough state for admin order review.",
-          "Designing data relationships that support receipts, stock context, and future operational changes.",
-          "Presenting the project publicly without allowing a live demo to create real restaurant orders."
+          "Concurrent staff actions and repeated requests: we used transactions, idempotency keys, ticket revisions, and conflict handling to reduce duplicate work and silent overwrites.",
+          "Reliable kitchen printing: printer jobs need claim, acknowledgement, retry, and reviewed reprint behavior because physical output cannot always be recalled or safely retried automatically.",
+          "Multilingual thermal output: English, Myanmar, and Thai introduce font and rendering constraints across browser and native printing paths.",
+          "Introducing kitchen screens alongside paper: switching workflows must account for outstanding printer jobs so the same kitchen work is not unintentionally sent twice.",
+          "Generalizing the restaurant codebase: we separated branding, settings, infrastructure configuration, and demo data while preserving existing workflows."
         ],
         "visuals": [
-          "QR table entry -> customer cart -> checkout request -> Express API -> PostgreSQL order state -> admin review -> receipt output.",
-          "Public case study uses screenshots for customer flow; private admin behavior remains source-controlled and non-public."
+          "Customer QR ordering or staff entry -> Express validation -> Prisma/PostgreSQL order records -> Socket.IO updates and recovery polling -> kitchen preparation -> payment and receipt.",
+          "Kitchen board: New -> Preparing -> Ready -> Handed over, with additional-item and cancellation alerts; printed tickets remain a configurable option.",
+          "Existing Ahnyarhouse imagery documents the original restaurant interface from which POS Platform evolved."
         ]
       }
     },
@@ -89,46 +98,53 @@
     },
     {
       "id": "lms",
-      "title": "E-Learning Management System",
-      "category": "Online University Project",
-      "summary": "A relational LMS that maps courses, users, assessments, progress, rewards, and certificates into testable backend services.",
+      "title": "LearnHub - Learning Management System",
+      "category": "Team Project · Development Lead",
+      "summary": "A learning platform for students, instructors, and admins, with courses, quizzes, progress tracking, and server-validated completion awards.",
       "stack": [
         "React",
         "Spring Boot",
         "Java",
         "MySQL",
-        "Docker"
+        "JWT",
+        "Docker",
+        "Railway"
       ],
-      "coverImage": "/projects/learnhub-preview.webp",
-      "coverAlt": "LearnHub e-learning platform landing page in a browser window",
-      "demoUrl": "https://lms-frontend-882950565528.us-central1.run.app/",
-      "sourceUrl": "",
+      "coverImage": "/projects/learnhub-preview-v2.png",
+      "coverAlt": "LearnHub course library and learning platform homepage with a clean browser frame",
+      "demoUrl": "https://demo-frontend-portfolio-demo.up.railway.app",
+      "sourceUrl": "https://github.com/RizzRioo06/E-Learning-Management/tree/codex/portfolio-demo-ui-backend",
       "accent": "blue",
       "icon": "GraduationCap",
       "featured": false,
       "sections": {
-        "overview": "The LMS project connected software engineering, database systems, and web development coursework into one online academic platform.",
-        "problem": "Learning systems become hard to maintain when courses, modules, users, progress, and certificates are modeled informally. The project needed a normalized structure that could support multiple roles without duplicating data.",
-        "solution": "We designed domain-focused REST APIs backed by a relational MySQL schema, with role-aware flows for students, instructors, and administrators.",
-        "architecture": "React handles the client workflow, Spring Boot exposes resource-oriented APIs, Spring Security/JWT protects access, and MySQL stores normalized course, enrollment, quiz, badge, and certificate records.",
-        "contribution": "I worked across backend structure, database schema planning, API behavior, and frontend integration as part of the university project.",
-        "learned": "This project made database-first design practical for me. Clear relationships and ownership make API design and frontend state much less fragile.",
+        "overview": "Built by a six-person team, LearnHub connects course authoring, enrollment, lessons, quizzes, and completion awards. Students, instructors, and administrators each have their own workspace.",
+        "problem": "A learning platform needs to connect more than course pages. Instructors need to organize content, students need a clear learning path, and administrators need reliable records of participation and completion. Our goal was to support those connected workflows while giving each user access appropriate to their role.",
+        "solution": "LearnHub lets instructors publish courses composed of modules and video, reading, or quiz lessons. Students can enroll, save lesson progress, submit quiz answers, and earn certificates and badges after satisfying the completion requirements. Administrators manage platform records through configurable access levels. Dashboards show current enrollment and completion statistics, while shared search, pagination, and editor components make management screens more consistent.",
+        "architecture": "A React SPA communicates with a Spring Boot REST API using JWT bearer authentication. The backend separates request handling, business logic, and database access through controllers, services, and JPA repositories. Railway hosts the Nginx frontend, Spring Boot backend, and MySQL database. Uploaded lessons use a persistent volume. A separate demo profile seeds fictional accounts and learning records without overwriting them during ordinary restarts.",
+        "contribution": "Development lead for integration, troubleshooting, and delivery. I worked across React and Spring Boot, then led deployment, permission checks, completion validation, shared UI controls, regression testing, and the repeatable demo environment.",
+        "outcome": "Delivered a working LMS that takes students from enrollment through lessons and quizzes to completion awards, while giving instructors and administrators dedicated tools to manage courses and learning records.",
+        "learned": "This project reinforced that reliable software depends on connected decisions across the stack. Login alone is insufficient without ownership enforcement, and completion awards must depend on server-validated records. It also showed the importance of testing the delivered experience: an API can work while CSS makes its page appear broken. Consistent components, clear configuration, regression tests, and reproducible demo data all contribute to a project that another person can successfully use and evaluate.",
         "decisions": [
-          "Normalized enrollment, progress, assessment, and certificate data instead of embedding everything inside course records.",
-          "Organized endpoints around domain resources so API behavior stayed easier to test.",
-          "Separated student, instructor, and admin responsibilities at the backend layer.",
-          "Used Docker to reduce setup differences between development environments."
+          "Centralized access checks around both user roles and ownership of individual records.",
+          "Validated enrollment, lesson relationships, recorded progress, and passing quiz attempts on the server before issuing completion awards.",
+          "Separated the demo profile and fictional seed data from ordinary application restarts to keep the public demo repeatable.",
+          "Reused search, pagination, and editor controls across management screens to keep interactions consistent."
         ],
         "challenges": [
-          "Keeping a large academic domain understandable across many related tables.",
-          "Designing APIs that matched database relationships without leaking unnecessary complexity to the UI.",
-          "Coordinating frontend and backend changes in a team project context."
+          "Making authorization reflect both a user’s role and ownership of individual records. Central access checks now restrict course management and student data operations.",
+          "Protecting completion awards. The backend verifies enrollment, lesson relationships, recorded progress, and passing quiz attempts before issuing awards.",
+          "Debugging covering CSS layers that made management pages appear unavailable and inconsistent lesson-type handling that opened the wrong editor. These fixes required checking rendered behavior alongside the API."
         ],
         "visuals": [
-          "Users -> enrollments -> courses -> modules -> content -> progress.",
-          "Quizzes, badges, and certificates reference course and student records through normalized relationships."
+          "React SPA -> JWT-authenticated REST API -> Spring Boot controllers -> services -> JPA repositories -> MySQL.",
+          "Instructor course authoring -> student enrollment -> lessons and quizzes -> server-validated progress and passing attempts -> certificates and badges.",
+          "Railway: Nginx frontend + Spring Boot backend + MySQL database; uploaded lessons use a persistent volume."
         ]
-      }
+      },
+      "screenshots": [
+        "/projects/learnhub-preview-v2.png"
+      ]
     },
     {
       "id": "anchor-mobile",
@@ -179,7 +195,7 @@
       "id": "skill-1",
       "name": "React",
       "context": "Web interfaces and application state",
-      "projects": "Ahnyar House · E-Learning System",
+      "projects": "POS Platform · E-Learning System",
       "icon": "/tech_svgs/react.svg",
       "color": "#61dafb"
     },
@@ -187,7 +203,7 @@
       "id": "skill-2",
       "name": "TypeScript",
       "context": "Primary language across full-stack and mobile work",
-      "projects": "Ahnyar House · CosmicCraft · Anchor Mobile",
+      "projects": "POS Platform · CosmicCraft · Anchor Mobile",
       "icon": "/tech_svgs/typescript.svg",
       "color": "#3178c6"
     },
@@ -219,7 +235,7 @@
       "id": "skill-6",
       "name": "Express",
       "context": "REST APIs, middleware, and backend routing",
-      "projects": "Ahnyar House",
+      "projects": "POS Platform",
       "icon": "/tech_svgs/express.svg",
       "color": "#d1d5db"
     },
@@ -227,7 +243,7 @@
       "id": "skill-7",
       "name": "PostgreSQL",
       "context": "Relational modeling and production data",
-      "projects": "Ahnyar House",
+      "projects": "POS Platform",
       "icon": "/tech_svgs/postgresql.svg",
       "color": "#4f8fca"
     },
@@ -299,7 +315,7 @@
       "id": "skill-16",
       "name": "SQL",
       "context": "Queries, relational thinking, and data exploration",
-      "projects": "Ahnyar House · E-Learning System",
+      "projects": "POS Platform · E-Learning System",
       "icon": "/tech_svgs/sql.svg",
       "color": "#60a5fa"
     }

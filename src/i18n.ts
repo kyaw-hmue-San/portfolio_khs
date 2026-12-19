@@ -62,6 +62,8 @@ const resources = {
         role: "Role",
         architecture: "Architecture",
         outcome: "Outcome",
+        technicalDetails: "Technical details",
+        technicalDetailsHint: "Architecture, decisions, challenges, and lessons",
         caseStudies: "Case studies",
         mobileTitle: "Project case study",
         panelHint: "Choose a project on the left without closing this panel.",

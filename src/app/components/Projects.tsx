@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowUpRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -33,6 +34,7 @@ interface Project {
     decisions: string[];
     challenges: string[];
     contribution: string;
+    outcome?: string;
     learned: string;
     visuals: string[];
   };
@@ -41,6 +43,7 @@ interface Project {
   featured?: boolean;
   coverImage?: string;
   coverAlt?: string;
+  screenshots?: string[];
   demoUrl?: string;
   sourceUrl?: string;
 }
@@ -381,23 +384,29 @@ function CaseStudyContent({ project }: { project: Project }) {
   const a = ACCENT[project.accent];
   const Icon = project.icon;
 
-  const blocks = useMemo(() => [
-    {
-      title: t("projects.problem"),
-      content: <p>{project.sections.problem}</p>,
-    },
+  const overviewBlocks = useMemo(() => [
+    { title: 'Overview', content: <p>{project.sections.overview}</p> },
     {
       title: t("projects.role"),
       content: <p>{project.sections.contribution}</p>,
     },
     {
+      title: t("projects.outcome"),
+      content: <p>{project.sections.outcome || project.sections.solution}</p>,
+    },
+  ], [project, t]);
+
+  const technicalBlocks = useMemo(() => [
+    { title: t("projects.problem"), content: <p>{project.sections.problem}</p> },
+    ...(project.sections.outcome ? [{ title: 'Solution', content: <p>{project.sections.solution}</p> }] : []),
+    {
       title: t("projects.architecture"),
       content: <p>{project.sections.architecture}</p>,
     },
-    {
-      title: t("projects.outcome"),
-      content: <p>{project.sections.solution}</p>,
-    },
+    { title: 'Decisions', content: <ul>{project.sections.decisions.map((text, index) => <li key={index}>{text}</li>)}</ul> },
+    { title: 'Challenges', content: <ul>{project.sections.challenges.map((text, index) => <li key={index}>{text}</li>)}</ul> },
+    { title: 'What I learned', content: <p>{project.sections.learned}</p> },
+    { title: 'Technical flow', content: <ul>{project.sections.visuals.map((text, index) => <li key={index}>{text}</li>)}</ul> },
   ], [project, t]);
 
   return (
@@ -466,11 +475,29 @@ function CaseStudyContent({ project }: { project: Project }) {
         <ProjectActions project={project} />
       </div>
 
-      {blocks.map((block, index) => (
-        <DetailBlock key={`${project.id}-${block.title}`} title={`${index + 1}. ${block.title}`} index={index}>
+      {!!project.screenshots?.length && <section aria-label="Project screenshots">{project.screenshots.map((url, index) => <img key={index} src={url} alt={`${project.title} screenshot ${index + 1}`} loading="lazy" style={{ maxWidth: '100%', borderRadius: 12, marginBottom: 16 }} />)}</section>}
+
+      {overviewBlocks.map((block, index) => (
+        <DetailBlock key={`${project.id}-${block.title}`} title={block.title} index={index}>
           {block.content}
         </DetailBlock>
       ))}
+      <details className="project-case-details">
+        <summary>
+          <span>
+            <strong>{t("projects.technicalDetails")}</strong>
+            <small>{t("projects.technicalDetailsHint")}</small>
+          </span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
+        <div className="flex flex-col gap-4 pt-4">
+          {technicalBlocks.map((block, index) => (
+            <DetailBlock key={`${project.id}-${block.title}`} title={block.title} index={index}>
+              {block.content}
+            </DetailBlock>
+          ))}
+        </div>
+      </details>
     </div>
   );
 }
@@ -492,6 +519,28 @@ function CaseStudyPanel({
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
 
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => dialogRef.current?.focus());
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); closeRef.current(); }
+      if (event.key !== 'Tab') return;
+      const nodes = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],summary,[tabindex="0"]') || []).filter(node => node.getClientRects().length);
+      const first = nodes[0], last = nodes.at(-1);
+      if (!first) { event.preventDefault(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', keyboard);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('keydown', keyboard); document.body.style.overflow = overflow; previous?.focus(); };
+  }, [open]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -510,8 +559,11 @@ function CaseStudyPanel({
           />
 
           <motion.aside
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
+            aria-label={`${selected.title} case study`}
             drag={isMobile ? "y" : false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.08}

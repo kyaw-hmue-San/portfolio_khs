@@ -6,7 +6,8 @@ export type ProjectContent = {
   id: string; title: string; category: string; summary: string; stack: string[];
   accent: 'amber' | 'emerald' | 'blue' | 'violet'; icon: 'Layers' | 'Rocket' | 'GraduationCap' | 'Smartphone';
   featured?: boolean; coverImage?: string; coverAlt?: string; demoUrl?: string; sourceUrl?: string;
-  sections: { overview: string; problem: string; solution: string; architecture: string; decisions: string[]; challenges: string[]; contribution: string; learned: string; visuals: string[] };
+  screenshots?: string[];
+  sections: { overview: string; problem: string; solution: string; architecture: string; decisions: string[]; challenges: string[]; contribution: string; outcome?: string; learned: string; visuals: string[] };
 };
 type Content = { projects: ProjectContent[]; skills: Skill[]; experience: ExperienceItem[] };
 type State = Content & { loading: boolean; error: boolean; retry: () => void };

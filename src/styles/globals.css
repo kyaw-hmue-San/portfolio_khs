@@ -923,8 +923,8 @@ section[id] {
   filter: saturate(0.95) brightness(0.92);
 }
 
-.project-card:hover .project-card-mark,
-.project-card:focus-visible .project-card-mark {
+.project-card:hover .project-card-visual.has-cover .project-card-mark,
+.project-card:focus-visible .project-card-visual.has-cover .project-card-mark {
   opacity: 0;
   transform: scale(0.94);
 }
@@ -973,6 +973,53 @@ section[id] {
 }
 
 /* Projects are stories, so one focused card is presented at a time. */
+.project-case-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgb(var(--portfolio-ink-rgb) / 0.1);
+  border-radius: 1rem;
+  color: var(--portfolio-text-secondary);
+  font-family: var(--portfolio-font-sans);
+  cursor: pointer;
+  list-style: none;
+}
+
+.project-case-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-case-details > summary:focus-visible {
+  outline: 2px solid var(--portfolio-amber-text);
+  outline-offset: 4px;
+}
+
+.project-case-details > summary strong,
+.project-case-details > summary small {
+  display: block;
+}
+
+.project-case-details > summary strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.project-case-details > summary small {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--portfolio-text-muted);
+}
+
+.project-case-details > summary > svg {
+  flex-shrink: 0;
+}
+
+.project-case-details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
 .project-carousel {
   --project-slide-size: 92%;
   --project-slide-gap: 1rem;

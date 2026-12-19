@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useInView } from "motion/react";
+import { useContent } from '../providers/ContentProvider';
 
 function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   return (
@@ -9,25 +10,6 @@ function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; 
   );
 }
 
-const TECH_KEYS = [
-  { name: "React", icon: "/tech_svgs/react.svg", color: "#61dafb", context: "Web interfaces and application state", projects: "Ahnyar House · E-Learning System" },
-  { name: "TypeScript", icon: "/tech_svgs/typescript.svg", color: "#3178c6", context: "Primary language across full-stack and mobile work", projects: "Ahnyar House · CosmicCraft · Anchor Mobile" },
-  { name: "JavaScript", icon: "/tech_svgs/javascript.svg", color: "#f7df1e", context: "Interactive web foundations and application logic", projects: "Portfolio and web projects" },
-  { name: "Next.js", icon: "/tech_svgs/nextjs.svg", color: "#f5f5f5", context: "Full-stack React applications and routed experiences", projects: "CosmicCraft" },
-  { name: "Node.js", icon: "/tech_svgs/nodejs.svg", color: "#68a063", context: "Server-side JavaScript services and tooling", projects: "Full-stack applications" },
-  { name: "Express", icon: "/tech_svgs/express.svg", color: "#d1d5db", context: "REST APIs, middleware, and backend routing", projects: "Ahnyar House" },
-  { name: "PostgreSQL", icon: "/tech_svgs/postgresql.svg", color: "#4f8fca", context: "Relational modeling and production data", projects: "Ahnyar House" },
-  { name: "MongoDB", icon: "/tech_svgs/mongodb.svg", color: "#47a248", context: "Document data for flexible application features", projects: "CosmicCraft" },
-  { name: "Java", icon: "/tech_svgs/java.svg", color: "#ed8b00", context: "Object-oriented development and backend coursework", projects: "E-Learning System" },
-  { name: "Spring Boot", icon: "/tech_svgs/springboot.svg", color: "#6db33f", context: "Structured Java services and REST APIs", projects: "E-Learning System" },
-  { name: "Tailwind CSS", icon: "/tech_svgs/tailwindcss.svg", color: "#38bdf8", context: "Responsive interfaces and reusable visual systems", projects: "Web applications" },
-  { name: "React Native", icon: "/tech_svgs/reactnative.svg", color: "#61dafb", context: "Cross-platform mobile application development", projects: "Anchor Mobile" },
-  { name: "GitHub", icon: "/tech_svgs/github.svg", color: "#f3f4f6", context: "Version control, collaboration, and project delivery", projects: "Across my development workflow" },
-  { name: "Docker", icon: "/tech_svgs/docker.svg", color: "#2496ed", context: "Consistent environments and deployment preparation", projects: "E-Learning System" },
-  { name: "QGIS", icon: "/tech_svgs/qgis.svg", color: "#93b023", context: "Map design, spatial data preparation, and analysis", projects: "Geospatial work · maps coming soon" },
-  { name: "SQL", icon: "/tech_svgs/sql.svg", color: "#60a5fa", context: "Queries, relational thinking, and data exploration", projects: "Ahnyar House · E-Learning System" },
-];
-
 const LEARNING = [
   { title: "System Design", note: "Planning how app components work together." },
   { title: "Automated Testing", note: "Testing key features and catching bugs early." },
@@ -36,31 +18,34 @@ const LEARNING = [
 ];
 
 function TechBoard() {
-  const [active, setActive] = useState(TECH_KEYS[0]);
+  const { skills, loading } = useContent();
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const active = skills.find(item => item.id === activeId) || skills[0];
   const boardRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boardRef);
+  if (!active) return <p role="status">{loading ? 'Loading skills…' : 'No skills are currently published.'}</p>;
   return (
     <div className="tech-board-shell" ref={boardRef} data-animate={inView}>
       <p className="tech-board-hint">My development toolkit</p>
       <div className="tech-board-layout">
         <div className="tech-keyboard" aria-label="Interactive technology toolkit">
-          {TECH_KEYS.map((tech, index) => (
+          {skills.map((tech, index) => (
             <button
-              key={tech.name}
+              key={tech.id}
               type="button"
               className={`tech-key ${active.name === tech.name ? "is-selected" : ""}`}
               style={{ "--key-accent": tech.color, "--border-delay": `${index * -0.47}s` } as CSSProperties}
               aria-label={`${tech.name}: ${tech.context}`}
               aria-pressed={active.name === tech.name}
-              onMouseEnter={() => setActive(tech)}
-              onFocus={() => setActive(tech)}
-              onClick={() => setActive(tech)}
+              onMouseEnter={() => setActiveId(tech.id)}
+              onFocus={() => setActiveId(tech.id)}
+              onClick={() => setActiveId(tech.id)}
             >
               <svg className="tech-key-trace" aria-hidden="true" focusable="false">
                 <rect x="0" y="0" width="100%" height="100%" rx="9" pathLength="100" />
               </svg>
               <span className="tech-key-face">
-                <img className="tech-key-icon" src={tech.icon} alt="" aria-hidden="true" />
+                {tech.icon && <img className="tech-key-icon" src={tech.icon} alt="" aria-hidden="true" />}
                 <span className="tech-key-name">{tech.name}</span>
               </span>
             </button>
@@ -68,7 +53,7 @@ function TechBoard() {
         </div>
         <aside className="tech-info-panel" aria-live="polite">
           <span className="tech-info-icon" style={{ "--key-accent": active.color } as CSSProperties}>
-            <img src={active.icon} alt="" aria-hidden="true" />
+            {active.icon && <img src={active.icon} alt="" aria-hidden="true" />}
           </span>
           <div>
             <p className="tech-info-label">Selected technology</p>

@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "build": "node scripts/check-export.mjs && vite build",
+    "build": "node scripts/check-export.mjs && vite build && node scripts/check-build.mjs static",
     "dev": "vite",
     "dev:api": "node --env-file-if-exists=.env --watch server/index.mjs",
     "start": "node --env-file-if-exists=.env server/index.mjs",

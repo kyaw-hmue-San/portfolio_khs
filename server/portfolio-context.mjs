@@ -6,9 +6,9 @@ Education: Bachelor of Engineering in Software Engineering at Mae Fah Luang Univ
 Availability: Open to internships and junior software engineering opportunities, including remote or Thailand-based teams.
 
 Featured projects:
-1. Ahnyar House Restaurant Ordering System — Full-stack restaurant operations platform. React and TypeScript frontend; Express API; Prisma and PostgreSQL data layer; deployment preparation for DigitalOcean. Kyaw owned the frontend flows, API design, relational modeling, authentication assumptions, and deployment preparation. Public demo: https://anh-portfolio.onrender.com
+1. POS Platform — Restaurant POS and management platform developed collaboratively by a three-person team. It grew from Ahnyarhouse, the real restaurant context behind the original POS codebase. All three developers participated across planning, frontend, backend, database design, testing, deployment, and technical decisions. React and TypeScript frontend; Node.js and Express API; Prisma and PostgreSQL; Socket.IO with recovery polling; Capacitor and native Java printer integrations; Docker and Nginx. Features include QR and staff ordering, printed kitchen tickets or an interactive kitchen board, cash and PromptPay confirmation, receipts, FIFO ingredient inventory, expenses, and sales reporting. Public demo payments are simulated. Existing restaurant deployment: Hostinger; independent public demo: Render. Recorded checks: 193 frontend tests, 46 backend unit tests, 9 hosting/gateway checks, plus container acceptance testing. Restaurant impact and paper savings remain unmeasured; kitchen-screen piloting and physical printer acceptance are next steps. Existing Ahnyarhouse imagery shows the original restaurant interface. Demo: https://pos-platform-temporary-demo.onrender.com Source: https://github.com/RizzRioo06/pos-platform
 2. CosmicCraft AI Career Navigator — Hackathon project for career guidance, mock interviews, and profile writing. Built with Next.js, TypeScript, OpenAI API, MongoDB, and JWT. Kyaw contributed to product architecture, AI workflow design, and frontend implementation. Source and deployment are private/unavailable.
-3. E-Learning Management System / LearnHub — University team project built with React, Spring Boot, Java, MySQL, and Docker. Includes courses, users, assessments, progress, rewards, certificates, and role-aware APIs. Demo: https://lms-frontend-882950565528.us-central1.run.app/
+3. LearnHub — Full-stack LMS built by a six-person software engineering team with React, Spring Boot, Java, MySQL, JWT, and Docker, deployed on Railway with an Nginx frontend and persistent lesson storage. Kyaw served as development lead across frontend/backend integration, technical troubleshooting, deployment configuration, role and ownership checks, completion validation, shared interface controls, regression tests, and a repeatable fictional demo environment. Students enroll, complete lessons and quizzes, and earn server-validated certificates and badges; instructors author courses; administrators manage records. Delivered a working LMS that takes students from enrollment through lessons and quizzes to completion awards, while giving instructors and administrators dedicated tools to manage courses and learning records. Demo: https://demo-frontend-portfolio-demo.up.railway.app Source: https://github.com/RizzRioo06/E-Learning-Management/tree/codex/portfolio-demo-ui-backend
 4. Anchor Mobile — Private React Native and Expo application using TypeScript, Firebase Authentication, Firestore, Storage, local PIN access, notifications, media, and permission-aware location features. Demo: https://anchor-2914.web.app/
 
 Technical toolkit:
@@ -55,15 +55,15 @@ const DEMO_ANSWERS = [
   },
   {
     test: /(which|what).*project.*backend|best.*backend|backend.*project/i,
-    answer: "Ahnyar House is Kyaw's strongest backend case study because he designed its Express API, Prisma/PostgreSQL relationships, authentication assumptions, and shared order lifecycle. LearnHub is also relevant for Java and Spring Boot backend work.",
+    answer: "POS Platform demonstrates Kyaw's backend work as part of a three-person team sharing responsibilities across the project. Together they developed the Express API, Prisma/PostgreSQL data layer, and connected ordering, kitchen, payment, and inventory workflows. LearnHub is also relevant for Java and Spring Boot backend work.",
   },
   {
-    test: /ahnyar|restaurant|ordering/i,
-    answer: "Ahnyar House is Kyaw's main full-stack case study: a restaurant operations system connecting QR ordering, admin workflows, stock context, receipts, and deployment. He worked across the React/TypeScript frontend, Express API, Prisma/PostgreSQL data model, and deployment preparation. You can view the public demo at https://anh-portfolio.onrender.com.",
+    test: /\bpos\b|ahnyar|ahynar|restaurant|ordering/i,
+    answer: "POS Platform grew from the real restaurant context of Ahnyarhouse. Kyaw and two other developers shared planning, frontend, backend, database design, testing, deployment, and technical decisions. The platform connects QR ordering, kitchen coordination, payments, inventory, and reports. Existing Ahnyarhouse images show the original interface. Demo payments are simulated. Explore the demo at https://pos-platform-temporary-demo.onrender.com or the source at https://github.com/RizzRioo06/pos-platform.",
   },
   {
     test: /learnhub|e-?learning|lms|spring/i,
-    answer: "LearnHub is a university LMS project built with React, Spring Boot, Java, MySQL, and Docker. Kyaw worked on backend structure, database planning, API behavior, and frontend integration. The demo is available at https://lms-frontend-882950565528.us-central1.run.app/.",
+    answer: "LearnHub is a six-person team LMS built with React, Spring Boot, Java, and MySQL. Kyaw served as development lead, working across frontend/backend integration, deployment, role and ownership checks, completion validation, regression testing, and a repeatable demo environment. It supports student, instructor, and administrator workflows. Explore the fictional-data demo at https://demo-frontend-portfolio-demo.up.railway.app or the source at https://github.com/RizzRioo06/E-Learning-Management/tree/codex/portfolio-demo-ui-backend.",
   },
   {
     test: /cosmic|career|openai|ai project/i,
@@ -91,7 +91,13 @@ const DEMO_ANSWERS = [
   },
 ];
 
-export function getDemoAnswer(message, locale = "en") {
+export function getDemoAnswer(message, locale = "en", content = null) {
+  if (content) {
+    const project = content.projects.find(item => message.toLowerCase().includes(item.title.toLowerCase()));
+    if (project) return `${project.title}: ${project.summary}${project.demoUrl ? ` Demo: ${project.demoUrl}` : ''}`;
+    if (/skill|stack|technolog/i.test(message)) return content.skills.length ? `Published skills: ${content.skills.map(item => item.name).join(', ')}.` : 'No skills are currently published. Contact Kyaw for details.';
+    if (/project|backend|frontend|\bpos\b|ahnyar|ahynar|restaurant|learnhub|learning|lms|cosmic|anchor|mobile|firebase|spring/i.test(message)) return content.projects.length ? content.projects.slice(0, 3).map(item => `${item.title}: ${item.summary}`).join('\n\n') : 'No projects are currently published. Contact Kyaw for details.';
+  }
   const match = DEMO_ANSWERS.find(({ test }) => test.test(message));
   if (match) return match.answer;
   if (locale === "my") return "Kyaw ရဲ့ ပရောဂျက်များ၊ နည်းပညာကျွမ်းကျင်မှု၊ ပညာရေး၊ အလုပ်အကိုင်ရရှိနိုင်မှုနှင့် ဆက်သွယ်ရန်အချက်အလက်များကို ဖြေကြားနိုင်ပါတယ်။";
