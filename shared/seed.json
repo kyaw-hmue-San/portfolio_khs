@@ -51,7 +51,7 @@
       "coverImage": "/projects/ahnyar-house-preview.webp",
       "coverAlt": "Ahnyarhouse restaurant ordering interface shown on mobile devices, from the original project that grew into POS Platform",
       "demoUrl": "https://pos-platform-temporary-demo.onrender.com",
-      "sourceUrl": "https://github.com/RizzRioo06/pos-platform"
+      "sourceUrl": ""
     },
     {
       "id": "cosmiccraft",
@@ -137,7 +137,7 @@
       "coverImage": "/projects/learnhub-preview-v2.png",
       "coverAlt": "LearnHub course library and learning platform homepage with a clean browser frame",
       "demoUrl": "https://demo-frontend-portfolio-demo.up.railway.app",
-      "sourceUrl": "https://github.com/RizzRioo06/E-Learning-Management/tree/codex/portfolio-demo-ui-backend",
+      "sourceUrl": "",
       "screenshots": [
         "/projects/learnhub-preview-v2.png"
       ]
